@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kaleam Wash - Professional Car Wash Management</title>
+    <meta name="description" content="Streamline your car wash business with Kaleam Wash. Multi-tenant SaaS platform for managing orders, technicians, invoices, and services.">
+    <meta name="author" content="Kaleam Wash" />
+
+    
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/logo.png">
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@Lovable" />
+    <meta name="twitter:image" content="/logo.png">
+    <meta property="og:title" content="Kaleam Wash - Professional Car Wash Management">
+  <meta name="twitter:title" content="Kaleam Wash - Professional Car Wash Management">
+  <meta property="og:description" content="Streamline your car wash business with Kaleam Wash. Multi-tenant SaaS platform for managing orders, technicians, invoices, and services.">
+  <meta name="twitter:description" content="Streamline your car wash business with Kaleam Wash. Multi-tenant SaaS platform for managing orders, technicians, invoices, and services.">
+  <link rel="icon" type="image/png" href="/logo.png">
+</head>
+
+  <body>
+    <div id="root"></div>
+    <script>
+      // Set RTL direction immediately based on stored language preference
+      const lng = (localStorage.getItem('i18nextLng') || 'en').toLowerCase();
+      document.documentElement.setAttribute('dir', lng.startsWith('ar') ? 'rtl' : 'ltr');
+      document.documentElement.lang = lng;
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

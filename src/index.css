@@ -1,0 +1,224 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 84% 5%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 84% 5%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 84% 5%;
+
+    --primary: 14 100% 64%;
+    --primary-foreground: 0 0% 100%;
+    
+    --primary-glow: 14 95% 70%;
+
+    --secondary: 28 85% 65%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 14 85% 75%;
+    --accent-foreground: 222 47% 11%;
+    
+    --accent-light: 28 90% 85%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 14 100% 64%;
+
+    --radius: 1rem;
+    
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(14 100% 64%) 0%, hsl(14 100% 54%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(40 60% 88%) 0%, hsl(0 60% 88%) 100%);
+    --gradient-muted: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(210 40% 98%) 100%);
+    
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.08);
+    --shadow-lg: 0 8px 24px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 16px 48px -8px rgb(0 0 0 / 0.12);
+    --shadow-glow: 0 0 40px hsl(14 100% 64% / 0.4);
+    
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 14 100% 64%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 14 100% 64%;
+    
+    --chart-1: 14 100% 64%;
+    --chart-2: 28 85% 65%;
+    --chart-3: 199 89% 48%;
+    --chart-4: 142 76% 36%;
+    --chart-5: 38 92% 50%;
+  }
+
+  .dark {
+    --background: 222 84% 5%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 11%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 11%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 14 100% 64%;
+    --primary-foreground: 0 0% 100%;
+    
+    --primary-glow: 14 95% 70%;
+
+    --secondary: 28 85% 65%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 14 85% 75%;
+    --accent-foreground: 210 40% 98%;
+    
+    --accent-light: 28 60% 25%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 14 100% 64%;
+    
+    --success: 142 70% 45%;
+    --success-foreground: 0 0% 100%;
+    
+    --warning: 38 90% 55%;
+    --warning-foreground: 0 0% 100%;
+    
+    --info: 199 89% 55%;
+    --info-foreground: 0 0% 100%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(14 100% 64%) 0%, hsl(14 100% 54%) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(40 30% 28%) 0%, hsl(0 30% 28%) 100%);
+    --gradient-muted: linear-gradient(180deg, hsl(222 84% 5%) 0%, hsl(222 47% 11%) 100%);
+    
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.15);
+    --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.15);
+    --shadow-lg: 0 8px 24px -4px rgb(0 0 0 / 0.2);
+    --shadow-xl: 0 16px 48px -8px rgb(0 0 0 / 0.25);
+    --shadow-glow: 0 0 40px hsl(14 100% 64% / 0.4);
+
+    --sidebar-background: 217 33% 17%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 14 100% 64%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 217 33% 24%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 217 33% 24%;
+    --sidebar-ring: 14 100% 64%;
+    
+    --chart-1: 14 100% 64%;
+    --chart-2: 28 85% 65%;
+    --chart-3: 199 89% 48%;
+    --chart-4: 142 76% 36%;
+    --chart-5: 38 92% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+  
+  [dir="rtl"] {
+    direction: rtl;
+  }
+  
+  [dir="ltr"] {
+    direction: ltr;
+  }
+}
+
+/* Phone Input Custom Styling */
+.react-international-phone-input-container {
+  width: 100%;
+}
+
+.react-international-phone-input-container .react-international-phone-input {
+  flex: 1;
+  width: 100%;
+}
+
+.react-international-phone-country-selector-button {
+  border-radius: calc(var(--radius) - 4px);
+  border: 1px solid hsl(var(--input));
+  background-color: hsl(var(--background));
+  transition: var(--transition-fast);
+  height: 2.5rem;
+}
+
+.react-international-phone-country-selector-button:hover {
+  background-color: hsl(var(--accent));
+}
+
+.react-international-phone-country-selector-button__button-content {
+  color: hsl(var(--foreground));
+}
+
+.react-international-phone-country-selector-dropdown {
+  background-color: hsl(var(--popover));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.react-international-phone-country-selector-dropdown__list-item {
+  color: hsl(var(--popover-foreground));
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.react-international-phone-country-selector-dropdown__list-item:hover {
+  background-color: hsl(var(--accent));
+}
+
+.react-international-phone-country-selector-dropdown__list-item--selected {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.react-international-phone-country-selector-dropdown__list-item--focused {
+  background-color: hsl(var(--muted));
+}

@@ -1,0 +1,2326 @@
+{
+	"info": {
+		"_postman_id": "kaleam-wash-api-collection",
+		"name": "Kaleam Wash API",
+		"description": "Complete API collection for Kaleam Wash backend",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\",\n  \"organizationId\": null\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.environment.set(\"token\", jsonData.accessToken);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Organizations",
+			"item": [
+				{
+					"name": "Create Organization",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Kaleam Wash\",\n  \"code\": \"KLM-WASH\",\n  \"email\": \"info@kaleam.com\",\n  \"phone\": \"123456\",\n  \"address\": \"Amman - Jordan\",\n  \"country\": \"Jordan\",\n  \"timezone\": \"Asia/Amman\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/organizations",
+							"host": ["{{baseUrl}}"],
+							"path": ["organizations"]
+						}
+					}
+				},
+				{
+					"name": "List Organizations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/organizations",
+							"host": ["{{baseUrl}}"],
+							"path": ["organizations"]
+						}
+					}
+				},
+				{
+					"name": "Get Organization",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/organizations/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["organizations", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Organization",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Name\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/organizations/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["organizations", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Organization",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/organizations/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["organizations", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "List Users",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": ["{{baseUrl}}"],
+							"path": ["users"]
+						}
+					}
+				},
+				{
+					"name": "Get User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update User",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Updated User\",\n  \"email\": \"updated@example.com\",\n  \"role\": \"manager\",\n  \"organizationId\": null,\n  \"isActive\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPassword\": \"password123\",\n  \"newPassword\": \"newpass123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/users/:id/change-password",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", ":id", "change-password"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete User",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["users", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Customers",
+			"item": [
+				{
+					"name": "Create Customer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"John Doe\",\n  \"phone\": \"0790000000\",\n  \"email\": \"john@example.com\",\n  \"address\": \"Amman\",\n  \"notes\": \"VIP Customer\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/customers",
+							"host": ["{{baseUrl}}"],
+							"path": ["customers"]
+						}
+					}
+				},
+				{
+					"name": "List Customers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/customers",
+							"host": ["{{baseUrl}}"],
+							"path": ["customers"]
+						}
+					}
+				},
+				{
+					"name": "Get Customer",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/customers/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["customers", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Customer",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fullName\": \"Updated John Doe\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/customers/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["customers", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Customer",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/customers/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["customers", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Vehicles",
+					"item": [
+						{
+							"name": "Create Vehicle",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"make\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"year\": 2020,\n  \"plateNumber\": \"12345\",\n  \"vin\": \"ABC123456789\",\n  \"color\": \"White\",\n  \"notes\": \"Customer car\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/customers/:id/vehicles",
+									"host": ["{{baseUrl}}"],
+									"path": ["customers", ":id", "vehicles"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "List Vehicles",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/customers/:id/vehicles",
+									"host": ["{{baseUrl}}"],
+									"path": ["customers", ":id", "vehicles"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Get Vehicle",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/customers/:id/vehicles/:vehicleId",
+									"host": ["{{baseUrl}}"],
+									"path": ["customers", ":id", "vehicles", ":vehicleId"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										},
+										{
+											"key": "vehicleId",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Vehicle",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"color\": \"Black\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/customers/:id/vehicles/:vehicleId",
+									"host": ["{{baseUrl}}"],
+									"path": ["customers", ":id", "vehicles", ":vehicleId"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										},
+										{
+											"key": "vehicleId",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Delete Vehicle",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/customers/:id/vehicles/:vehicleId",
+									"host": ["{{baseUrl}}"],
+									"path": ["customers", ":id", "vehicles", ":vehicleId"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										},
+										{
+											"key": "vehicleId",
+											"value": ""
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Service Groups",
+			"item": [
+				{
+					"name": "Create Service Group",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Basic Wash\",\n  \"description\": \"All washing-related services\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/service-groups",
+							"host": ["{{baseUrl}}"],
+							"path": ["service-groups"]
+						}
+					}
+				},
+				{
+					"name": "List Service Groups",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/service-groups",
+							"host": ["{{baseUrl}}"],
+							"path": ["service-groups"]
+						}
+					}
+				},
+				{
+					"name": "Update Service Group",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Group\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/service-groups/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["service-groups", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Service Group",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/service-groups/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["service-groups", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Services",
+			"item": [
+				{
+					"name": "Create Service",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Full Interior Wash\",\n  \"description\": \"Includes cleaning & vacuum\",\n  \"groupId\": \"REPLACE_ME\",\n  \"basePrice\": 20,\n  \"suvPrice\": 25,\n  \"truckPrice\": 35,\n  \"motorcyclePrice\": 15,\n  \"estimatedMinutes\": 45,\n  \"taxPercent\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/services",
+							"host": ["{{baseUrl}}"],
+							"path": ["services"]
+						}
+					}
+				},
+				{
+					"name": "List Services",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/services",
+							"host": ["{{baseUrl}}"],
+							"path": ["services"]
+						}
+					}
+				},
+				{
+					"name": "Get Service",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/services/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["services", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Service",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Service\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/services/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["services", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Service",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/services/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["services", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Work Orders",
+			"item": [
+				{
+					"name": "Create Work Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": \"REPLACE_ME\",\n  \"vehicleId\": \"REPLACE_ME\",\n  \"description\": \"Full service wash\",\n  \"notes\": \"Customer requested extra attention\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/work-orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["work-orders"]
+						}
+					}
+				},
+				{
+					"name": "List Work Orders",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/work-orders",
+							"host": ["{{baseUrl}}"],
+							"path": ["work-orders"]
+						}
+					}
+				},
+				{
+					"name": "Get Work Order",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/work-orders/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["work-orders", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Work Order",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Updated description\",\n  \"notes\": \"Updated notes\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/work-orders/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["work-orders", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Service to Work Order",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"serviceId\": \"REPLACE_ME\",\n  \"vehicleType\": \"sedan\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/work-orders/:id/services",
+							"host": ["{{baseUrl}}"],
+							"path": ["work-orders", ":id", "services"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Change Work Order Status",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"in_progress\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/work-orders/:id/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["work-orders", ":id", "status"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Work Order",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/work-orders/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["work-orders", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Invoices",
+			"item": [
+				{
+					"name": "Create Invoice",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"workOrderId\": \"REPLACE_ME\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/invoices",
+							"host": ["{{baseUrl}}"],
+							"path": ["invoices"]
+						}
+					}
+				},
+				{
+					"name": "List Invoices",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/invoices",
+							"host": ["{{baseUrl}}"],
+							"path": ["invoices"]
+						}
+					}
+				},
+				{
+					"name": "Get Invoice",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/invoices/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["invoices", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Invoice",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"notes\": \"Updated notes\",\n  \"status\": \"partial\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/invoices/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["invoices", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Change Invoice Status",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"paid\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/invoices/:id/status",
+							"host": ["{{baseUrl}}"],
+							"path": ["invoices", ":id", "status"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Invoice Payments",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/invoices/:id/payments",
+							"host": ["{{baseUrl}}"],
+							"path": ["invoices", ":id", "payments"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Invoice",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/invoices/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["invoices", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Payments",
+			"item": [
+				{
+					"name": "Create Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"invoiceId\": \"REPLACE_ME\",\n  \"amount\": 50,\n  \"method\": \"cash\",\n  \"referenceNumber\": \"POS-12345\",\n  \"notes\": \"Paid at front desk\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payments",
+							"host": ["{{baseUrl}}"],
+							"path": ["payments"]
+						}
+					}
+				},
+				{
+					"name": "List Payments",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/payments",
+							"host": ["{{baseUrl}}"],
+							"path": ["payments"]
+						}
+					}
+				},
+				{
+					"name": "List Payments (Filtered)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/payments?invoiceId=REPLACE_ME&method=cash&dateFrom=2024-01-01&dateTo=2024-12-31",
+							"host": ["{{baseUrl}}"],
+							"path": ["payments"],
+							"query": [
+								{
+									"key": "invoiceId",
+									"value": "REPLACE_ME"
+								},
+								{
+									"key": "method",
+									"value": "cash"
+								},
+								{
+									"key": "dateFrom",
+									"value": "2024-01-01"
+								},
+								{
+									"key": "dateTo",
+									"value": "2024-12-31"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Payment",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/payments/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["payments", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Payment",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"referenceNumber\": \"UPDATED-REF-123\",\n  \"notes\": \"Updated payment notes\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/payments/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["payments", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Reverse Payment",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/payments/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["payments", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": ""
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Accounts & Ledger",
+			"item": [
+				{
+					"name": "Accounts",
+					"item": [
+						{
+							"name": "Create Account",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"code\": \"1100\",\n  \"name\": \"Cash\",\n  \"type\": \"asset\",\n  \"parentId\": null\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/accounts",
+									"host": ["{{baseUrl}}"],
+									"path": ["accounts"]
+								}
+							}
+						},
+						{
+							"name": "List Accounts",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/accounts",
+									"host": ["{{baseUrl}}"],
+									"path": ["accounts"]
+								}
+							}
+						},
+						{
+							"name": "Get Account",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/accounts/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["accounts", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Account",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Updated Account Name\",\n  \"isActive\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/accounts/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["accounts", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Get Account Balance",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/accounts/:id/balance",
+									"host": ["{{baseUrl}}"],
+									"path": ["accounts", ":id", "balance"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									],
+									"query": [
+										{
+											"key": "asOfDate",
+											"value": "",
+											"disabled": true
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Journal Entries",
+					"item": [
+						{
+							"name": "Create Journal Entry",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"referenceType\": \"manual\",\n  \"description\": \"Manual adjustment entry\",\n  \"entryDate\": \"2024-11-18\",\n  \"ledgerEntries\": [\n    {\n      \"accountId\": \"REPLACE_ME\",\n      \"debit\": 100,\n      \"credit\": 0\n    },\n    {\n      \"accountId\": \"REPLACE_ME\",\n      \"debit\": 0,\n      \"credit\": 100\n    }\n  ]\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/journal",
+									"host": ["{{baseUrl}}"],
+									"path": ["journal"]
+								}
+							}
+						},
+						{
+							"name": "List Journal Entries",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/journal",
+									"host": ["{{baseUrl}}"],
+									"path": ["journal"]
+								}
+							}
+						},
+						{
+							"name": "List Journal Entries (Filtered)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/journal?referenceType=invoice&referenceId=REPLACE_ME&dateFrom=2024-01-01&dateTo=2024-12-31",
+									"host": ["{{baseUrl}}"],
+									"path": ["journal"],
+									"query": [
+										{
+											"key": "referenceType",
+											"value": "invoice"
+										},
+										{
+											"key": "referenceId",
+											"value": "REPLACE_ME"
+										},
+										{
+											"key": "dateFrom",
+											"value": "2024-01-01"
+										},
+										{
+											"key": "dateTo",
+											"value": "2024-12-31"
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Ledger",
+					"item": [
+						{
+							"name": "Get Ledger for Account",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/ledger/:accountId",
+									"host": ["{{baseUrl}}"],
+									"path": ["ledger", ":accountId"],
+									"variable": [
+										{
+											"key": "accountId",
+											"value": ""
+										}
+									],
+									"query": [
+										{
+											"key": "dateFrom",
+											"value": "",
+											"disabled": true
+										},
+										{
+											"key": "dateTo",
+											"value": "",
+											"disabled": true
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Expenses",
+			"item": [
+				{
+					"name": "Expense Categories",
+					"item": [
+						{
+							"name": "Create Expense Category",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Office Supplies\",\n  \"description\": \"Office and stationery expenses\",\n  \"accountCode\": \"5100\",\n  \"isActive\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/expense-categories",
+									"host": ["{{baseUrl}}"],
+									"path": ["expense-categories"]
+								}
+							}
+						},
+						{
+							"name": "List Expense Categories",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expense-categories",
+									"host": ["{{baseUrl}}"],
+									"path": ["expense-categories"]
+								}
+							}
+						},
+						{
+							"name": "Update Expense Category",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Updated Category Name\",\n  \"description\": \"Updated description\",\n  \"isActive\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/expense-categories/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["expense-categories", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Delete Expense Category",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expense-categories/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["expense-categories", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Expenses",
+					"item": [
+						{
+							"name": "Create Expense",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"categoryId\": \"REPLACE_ME\",\n  \"amount\": 50.00,\n  \"description\": \"Office supplies purchase\",\n  \"paymentMethod\": \"cash\",\n  \"expenseDate\": \"2024-11-18\",\n  \"referenceNumber\": \"INV-12345\",\n  \"receiptUrls\": [\"https://example.com/receipt1.jpg\"]\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/expenses",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses"]
+								}
+							}
+						},
+						{
+							"name": "List Expenses",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expenses",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses"]
+								}
+							}
+						},
+						{
+							"name": "List Expenses (Filtered)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expenses?categoryId=REPLACE_ME&approvalStatus=pending&dateFrom=2024-01-01&dateTo=2024-12-31",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses"],
+									"query": [
+										{
+											"key": "categoryId",
+											"value": "REPLACE_ME"
+										},
+										{
+											"key": "approvalStatus",
+											"value": "pending"
+										},
+										{
+											"key": "dateFrom",
+											"value": "2024-01-01"
+										},
+										{
+											"key": "dateTo",
+											"value": "2024-12-31"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Get Expense",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expenses/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Expense",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"amount\": 60.00,\n  \"description\": \"Updated expense description\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/expenses/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Approve Expense",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expenses/:id/approve",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses", ":id", "approve"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Reject Expense",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expenses/:id/reject",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses", ":id", "reject"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Delete Expense",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/expenses/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["expenses", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Loyalty",
+			"item": [
+				{
+					"name": "Programs",
+					"item": [
+						{
+							"name": "Create Program",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Buy 5 Get 1 Free\",\n  \"description\": \"Wash 5 times, get 1 free wash\",\n  \"programType\": \"punch_card\",\n  \"requiredVisits\": 5,\n  \"freeVisits\": 1,\n  \"applicableVehicleType\": \"any\",\n  \"maxCardsPerCustomer\": 1,\n  \"isActive\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/programs",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "programs"]
+								}
+							}
+						},
+						{
+							"name": "Create Prepaid Program",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"20 Wash Package\",\n  \"description\": \"Prepaid package of 20 washes\",\n  \"programType\": \"prepaid_package\",\n  \"totalCredits\": 20,\n  \"applicableVehicleType\": \"sedan\",\n  \"maxCardsPerCustomer\": 1\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/programs",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "programs"]
+								}
+							}
+						},
+						{
+							"name": "List Programs",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/programs",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "programs"]
+								}
+							}
+						},
+						{
+							"name": "Get Program",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/programs/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "programs", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Program",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"name\": \"Updated Program Name\",\n  \"description\": \"Updated description\",\n  \"isActive\": true\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/programs/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "programs", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Delete Program",
+							"request": {
+								"method": "DELETE",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/programs/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "programs", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Cards",
+					"item": [
+						{
+							"name": "Create Card",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"programId\": \"REPLACE_ME\",\n  \"customerId\": \"REPLACE_ME\",\n  \"vehicleId\": null,\n  \"expiresAt\": null,\n  \"notes\": \"Loyalty card for VIP customer\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/cards",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "cards"]
+								}
+							}
+						},
+						{
+							"name": "List Cards",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/cards",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "cards"]
+								}
+							}
+						},
+						{
+							"name": "List Cards (Filtered)",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/cards?customerId=REPLACE_ME&programId=REPLACE_ME&status=active",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "cards"],
+									"query": [
+										{
+											"key": "customerId",
+											"value": "REPLACE_ME"
+										},
+										{
+											"key": "programId",
+											"value": "REPLACE_ME"
+										},
+										{
+											"key": "status",
+											"value": "active"
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Get Card",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/cards/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "cards", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Get Customer Cards",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/customers/:customerId/cards",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "customers", ":customerId", "cards"],
+									"variable": [
+										{
+											"key": "customerId",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Update Card",
+							"request": {
+								"method": "PATCH",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"notes\": \"Updated notes\",\n  \"status\": \"active\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/cards/:id",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "cards", ":id"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Change Card Status",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									},
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n  \"status\": \"paused\"\n}"
+								},
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/cards/:id/status",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "cards", ":id", "status"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						},
+						{
+							"name": "Get Card Transactions",
+							"request": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/cards/:id/transactions",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "cards", ":id", "transactions"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						}
+					]
+				},
+				{
+					"name": "Work Orders",
+					"item": [
+						{
+							"name": "Apply Loyalty to Work Order",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer {{token}}"
+									}
+								],
+								"url": {
+									"raw": "{{baseUrl}}/loyalty/work-orders/:id/apply",
+									"host": ["{{baseUrl}}"],
+									"path": ["loyalty", "work-orders", ":id", "apply"],
+									"variable": [
+										{
+											"key": "id",
+											"value": ""
+										}
+									]
+								}
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000"
+		},
+		{
+			"key": "token",
+			"value": ""
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	}
+}
+
