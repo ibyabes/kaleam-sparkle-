@@ -80,6 +80,30 @@ export const loyaltyApi = {
     return data;
   },
 
+  async getCustomerTransactions(customerId: string): Promise<LoyaltyTransaction[]> {
+    const { data } = await apiClient.get<LoyaltyTransaction[]>(`/loyalty/customers/${customerId}/transactions`);
+    return data;
+  },
+
+  async sellCard(sellCardDto: {
+    programId: string;
+    customerId: string;
+    vehicleId?: string;
+    purchasePrice: number;
+    notes?: string;
+  }): Promise<{
+    card: LoyaltyCard;
+    invoice?: any;
+    transaction: LoyaltyTransaction;
+  }> {
+    const { data } = await apiClient.post<{
+      card: LoyaltyCard;
+      invoice?: any;
+      transaction: LoyaltyTransaction;
+    }>('/loyalty/cards/sell', sellCardDto);
+    return data;
+  },
+
   // Work Orders
   async applyLoyaltyToWorkOrder(workOrderId: string): Promise<{
     workOrder: WorkOrder;

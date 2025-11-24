@@ -17,6 +17,7 @@ import { UpdateLoyaltyProgramDto } from './dto/update-loyalty-program.dto';
 import { CreateLoyaltyCardDto } from './dto/create-loyalty-card.dto';
 import { UpdateLoyaltyCardDto } from './dto/update-loyalty-card.dto';
 import { ChangeCardStatusDto } from './dto/change-card-status.dto';
+import { SellCardDto } from './dto/sell-card.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { LoyaltyCardStatus } from './entities/loyalty-card.entity';
 
@@ -82,6 +83,26 @@ export class LoyaltyController {
     return this.loyaltyService.createCard(createCardDto, user);
   }
 
+  @Post('cards/sell')
+  sellCard(@Body() sellCardDto: SellCardDto, @Request() req: AuthenticatedRequest) {
+    const user = this.getUser(req);
+    return this.loyaltyService.sellCard(sellCardDto, user);
+  }
+
+  // Customer-specific routes MUST come before generic card routes to avoid route conflicts
+  // NestJS matches routes in order, so specific routes must be defined first
+  @Get('customers/:customerId/cards')
+  findCustomerCards(@Param('customerId') customerId: string, @Request() req: AuthenticatedRequest) {
+    const user = this.getUser(req);
+    return this.loyaltyService.findCustomerCards(customerId, user);
+  }
+
+  @Get('customers/:customerId/transactions')
+  getCustomerTransactions(@Param('customerId') customerId: string, @Request() req: AuthenticatedRequest) {
+    const user = this.getUser(req);
+    return this.loyaltyService.getCustomerTransactions(customerId, user);
+  }
+
   @Get('cards')
   findAllCards(
     @Request() req: AuthenticatedRequest,
@@ -103,12 +124,6 @@ export class LoyaltyController {
   findOneCard(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     const user = this.getUser(req);
     return this.loyaltyService.findOneCard(id, user);
-  }
-
-  @Get('customers/:customerId/cards')
-  findCustomerCards(@Param('customerId') customerId: string, @Request() req: AuthenticatedRequest) {
-    const user = this.getUser(req);
-    return this.loyaltyService.findCustomerCards(customerId, user);
   }
 
   @Patch('cards/:id')

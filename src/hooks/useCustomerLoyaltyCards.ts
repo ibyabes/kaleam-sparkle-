@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
+import { loyaltyApi } from "@/api/loyaltyApi";
+import { LoyaltyCard } from "@/types";
 
 export interface CustomerLoyaltyCard {
   id: string;
@@ -35,7 +36,7 @@ interface Filters {
 }
 
 export const useCustomerLoyaltyCards = (filters: Filters) => {
-  const { user } = useAuth();
+  const { user, organizationId } = useAuthStore();
   const [cards, setCards] = useState<CustomerLoyaltyCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -47,65 +48,81 @@ export const useCustomerLoyaltyCards = (filters: Filters) => {
 
   useEffect(() => {
     loadCards();
-  }, [user, filters]);
+  }, [user, organizationId, filters]);
 
   const loadCards = async () => {
-    if (!user) return;
+    if (!user || !organizationId) return;
 
     try {
       setLoading(true);
 
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("organization_id")
-        .eq("id", user.id)
-        .single();
+      // Get all cards for the organization
+      const allCards = await loyaltyApi.getAllCards({ status: undefined });
 
-      if (!profile) return;
-
-      let query = supabase
-        .from("customer_loyalty_cards")
-        .select(`
-          *,
-          customer:customers(name, phone),
-          card_type:loyalty_card_types(*)
-        `)
-        .eq("organization_id", profile.organization_id);
+      // Transform to match CustomerLoyaltyCard interface
+      let transformedCards: CustomerLoyaltyCard[] = allCards.map((card: LoyaltyCard) => ({
+        id: card.id,
+        customer_id: card.customerId,
+        card_type_id: card.programId,
+        status: card.status,
+        services_remaining: card.remainingCredits ?? 0,
+        current_stamps: card.currentVisits,
+        free_services_available: 0, // TODO: Calculate from transactions
+        purchase_price: 0, // TODO: Get from program packagePrice
+        purchase_date: card.startedAt,
+        expires_at: card.expiresAt,
+        customer: card.customer ? {
+          name: card.customer.fullName,
+          phone: card.customer.phone,
+        } : { name: "", phone: "" },
+        card_type: card.program ? {
+          card_type: card.program.programType === 'prepaid_package' ? 'prepaid_package' : 'punch_card',
+          name: card.program.name,
+          name_ar: card.program.nameAr || card.program.name,
+          services_count: card.program.totalCredits,
+          package_price: card.program.packagePrice ?? null,
+          visits_required: card.program.requiredVisits,
+          free_visits_earned: card.program.freeVisits,
+        } : {
+          card_type: 'prepaid_package',
+          name: '',
+          name_ar: '',
+          services_count: null,
+          package_price: null,
+          visits_required: null,
+          free_visits_earned: null,
+        },
+      }));
 
       // Apply filters
       if (filters.status && filters.status !== "all") {
-        query = query.eq("status", filters.status);
+        transformedCards = transformedCards.filter(card => card.status === filters.status);
       }
 
       if (filters.cardType && filters.cardType !== "all") {
-        query = query.eq("card_type.card_type", filters.cardType);
+        transformedCards = transformedCards.filter(
+          card => card.card_type.card_type === filters.cardType
+        );
       }
-
-      const { data, error } = await query.order("purchase_date", { ascending: false });
-
-      if (error) throw error;
-
-      let filteredData = data || [];
 
       // Apply search filter
       if (filters.searchQuery) {
         const searchLower = filters.searchQuery.toLowerCase();
-        filteredData = filteredData.filter(
-          (card: any) =>
+        transformedCards = transformedCards.filter(
+          (card) =>
             card.customer?.name?.toLowerCase().includes(searchLower) ||
             card.customer?.phone?.includes(searchLower)
         );
       }
 
-      setCards(filteredData as CustomerLoyaltyCard[]);
+      setCards(transformedCards);
 
       // Calculate stats
-      const allCards = data || [];
       setStats({
         total: allCards.length,
-        active: allCards.filter((c: any) => c.status === "active").length,
-        expired: allCards.filter((c: any) => c.status === "expired").length,
-        usedUp: allCards.filter((c: any) => c.status === "used_up").length,
+        active: allCards.filter((c: LoyaltyCard) => c.status === "active").length,
+        expired: allCards.filter((c: LoyaltyCard) => c.status === "expired").length,
+        usedUp: allCards.filter((c: LoyaltyCard) => c.status === "cancelled").length,
       });
     } catch (error) {
       console.error("Error loading cards:", error);
@@ -116,12 +133,7 @@ export const useCustomerLoyaltyCards = (filters: Filters) => {
 
   const cancelCard = async (cardId: string) => {
     try {
-      const { error } = await supabase
-        .from("customer_loyalty_cards")
-        .update({ status: "cancelled" })
-        .eq("id", cardId);
-
-      if (error) throw error;
+      await loyaltyApi.changeCardStatus(cardId, "cancelled" as any);
       await loadCards();
       return { success: true };
     } catch (error) {
@@ -132,24 +144,14 @@ export const useCustomerLoyaltyCards = (filters: Filters) => {
 
   const extendCard = async (cardId: string, additionalDays: number) => {
     try {
-      const { data: card } = await supabase
-        .from("customer_loyalty_cards")
-        .select("expires_at")
-        .eq("id", cardId)
-        .single();
-
+      const card = await loyaltyApi.getCardById(cardId);
       if (!card) throw new Error("Card not found");
 
-      const currentExpiry = card.expires_at ? new Date(card.expires_at) : new Date();
+      const currentExpiry = card.expiresAt ? new Date(card.expiresAt) : new Date();
       const newExpiry = new Date(currentExpiry);
       newExpiry.setDate(newExpiry.getDate() + additionalDays);
 
-      const { error } = await supabase
-        .from("customer_loyalty_cards")
-        .update({ expires_at: newExpiry.toISOString() })
-        .eq("id", cardId);
-
-      if (error) throw error;
+      await loyaltyApi.updateCard(cardId, { expiresAt: newExpiry });
       await loadCards();
       return { success: true };
     } catch (error) {

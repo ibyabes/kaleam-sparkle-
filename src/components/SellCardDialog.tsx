@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { supabase } from "@/integrations/supabase/client";
 import { useCurrency } from "@/hooks/useCurrency";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { useToast } from "@/hooks/use-toast";
+import { loyaltyApi } from "@/api/loyaltyApi";
+import { LoyaltyProgram } from "@/types";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +36,7 @@ interface CardType {
   visits_required: number | null;
   free_visits_earned: number | null;
   valid_for_days: number | null;
+  validTo?: string | null;
 }
 
 interface SellCardDialogProps {
@@ -45,20 +47,21 @@ interface SellCardDialogProps {
 
 export function SellCardDialog({ open, onOpenChange, onSell }: SellCardDialogProps) {
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
+  const { organizationId } = useAuthStore();
   const { toast } = useToast();
+  const { formatCurrency } = useCurrency();
   const [cardTypes, setCardTypes] = useState<CardType[]>([]);
   const [selectedCardTypeId, setSelectedCardTypeId] = useState<string>("");
   const [purchasePrice, setPurchasePrice] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && organizationId) {
       loadCardTypes();
       setSelectedCardTypeId("");
       setPurchasePrice("");
     }
-  }, [open]);
+  }, [open, organizationId]);
 
   useEffect(() => {
     // Auto-fill price when card type is selected
@@ -71,26 +74,41 @@ export function SellCardDialog({ open, onOpenChange, onSell }: SellCardDialogPro
   }, [selectedCardTypeId, cardTypes]);
 
   const loadCardTypes = async () => {
-    if (!user) return;
+    if (!organizationId) return;
 
     try {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("organization_id")
-        .eq("id", user.id)
-        .single();
+      // Get all active programs for the organization
+      const programs = await loyaltyApi.getAllPrograms();
+      
+      // Transform to CardType format
+      const transformed: CardType[] = programs
+        .filter((p: LoyaltyProgram) => p.isActive)
+        .map((p: LoyaltyProgram) => {
+          // Calculate valid_for_days from validTo if available
+          let validForDays: number | null = null;
+          if (p.validTo) {
+            const now = new Date();
+            const validTo = new Date(p.validTo);
+            const diffTime = validTo.getTime() - now.getTime();
+            validForDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          }
 
-      if (!profile) return;
+          return {
+            id: p.id,
+            card_type: p.programType === 'prepaid_package' ? 'prepaid_package' : 'punch_card',
+            name: p.name,
+            name_ar: p.nameAr || p.name,
+            package_price: p.packagePrice,
+            services_count: p.totalCredits,
+            visits_required: p.requiredVisits,
+            free_visits_earned: p.freeVisits,
+            valid_for_days: validForDays,
+            validTo: p.validTo ? new Date(p.validTo).toISOString() : null,
+          };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name));
 
-      const { data, error } = await supabase
-        .from("loyalty_card_types")
-        .select("*")
-        .eq("organization_id", profile.organization_id)
-        .eq("is_active", true)
-        .order("name");
-
-      if (error) throw error;
-      setCardTypes(data || []);
+      setCardTypes(transformed);
     } catch (error) {
       console.error("Error loading card types:", error);
       toast({
@@ -190,7 +208,7 @@ export function SellCardDialog({ open, onOpenChange, onSell }: SellCardDialogPro
                     </div>
                   )}
 
-                  {selectedCardType.card_type === "stamp_reward" && (
+                  {(selectedCardType.card_type === "punch_card" || selectedCardType.card_type === "stamp_reward") && (
                     <div className="text-sm text-muted-foreground space-y-1">
                       <div className="flex items-center gap-2">
                         <span>{t("loyaltyCards.rewardProgram")}:</span>

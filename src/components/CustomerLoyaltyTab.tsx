@@ -26,9 +26,18 @@ interface CustomerLoyaltyTabProps {
 export function CustomerLoyaltyTab({ customerId }: CustomerLoyaltyTabProps) {
   const { t, i18n } = useTranslation();
   const { formatCurrency } = useCurrency();
-  const { cards, transactions, loading, sellCard } = useCustomerCards(customerId);
+  const { cards, transactions, loading, sellCard } = useCustomerCards(customerId || null);
   const [isSellDialogOpen, setIsSellDialogOpen] = useState(false);
   const locale = i18n.language === "ar" ? ar : enUS;
+
+  // Don't render if no customerId
+  if (!customerId) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="text-muted-foreground">{t("common.noData") || "No customer selected"}</div>
+      </div>
+    );
+  }
 
   const getStatusBadge = (status: string, expiresAt: string | null) => {
     const isExpiringSoon = expiresAt && new Date(expiresAt) <= new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
@@ -57,14 +66,6 @@ export function CustomerLoyaltyTab({ customerId }: CustomerLoyaltyTabProps) {
     return <Badge variant={variants[type] || "outline"}>{t(`loyaltyCards.transactionTypes.${type}`)}</Badge>;
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <div className="text-muted-foreground">{t("common.loading")}</div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
       {/* Header with Sell Button */}
@@ -73,11 +74,17 @@ export function CustomerLoyaltyTab({ customerId }: CustomerLoyaltyTabProps) {
           <h3 className="text-lg font-semibold">{t("loyaltyCards.customerCards")}</h3>
           <p className="text-sm text-muted-foreground">{t("loyaltyCards.customerCardsSubtitle")}</p>
         </div>
-        <Button onClick={() => setIsSellDialogOpen(true)}>
+        <Button onClick={() => setIsSellDialogOpen(true)} disabled={loading}>
           <Plus className="h-4 w-4 mr-2" />
           {t("loyaltyCards.sellCard")}
         </Button>
       </div>
+
+      {loading && (
+        <div className="flex items-center justify-center p-8">
+          <div className="text-muted-foreground">{t("common.loading")}</div>
+        </div>
+      )}
 
       <Tabs defaultValue="cards" className="w-full">
         <TabsList>
@@ -93,7 +100,7 @@ export function CustomerLoyaltyTab({ customerId }: CustomerLoyaltyTabProps) {
 
         {/* Active Cards Tab */}
         <TabsContent value="cards" className="space-y-4">
-          {cards.length === 0 ? (
+          {!loading && cards.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center justify-center p-8">
                 <Gift className="h-12 w-12 text-muted-foreground mb-4" />
@@ -107,7 +114,7 @@ export function CustomerLoyaltyTab({ customerId }: CustomerLoyaltyTabProps) {
                 </Button>
               </CardContent>
             </Card>
-          ) : (
+          ) : !loading ? (
             <div className="grid gap-4 md:grid-cols-2">
               {cards.map((card) => (
                 <Card key={card.id} className="relative overflow-hidden">
@@ -148,7 +155,7 @@ export function CustomerLoyaltyTab({ customerId }: CustomerLoyaltyTabProps) {
                     )}
 
                     {/* Stamp Reward Card Info */}
-                    {card.card_type.card_type === "stamp_reward" && (
+                    {(card.card_type.card_type === "stamp_reward" || card.card_type.card_type === "punch_card") && (
                       <div className="space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-muted-foreground">{t("loyaltyCards.currentStamps")}</span>
@@ -202,7 +209,7 @@ export function CustomerLoyaltyTab({ customerId }: CustomerLoyaltyTabProps) {
                 </Card>
               ))}
             </div>
-          )}
+          ) : null}
         </TabsContent>
 
         {/* Transaction History Tab */}

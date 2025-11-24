@@ -8,7 +8,7 @@ export const getTypeOrmConfig = (configService: ConfigService): TypeOrmModuleOpt
   username: configService.get<string>('DB_USER', 'postgres'),
   password: configService.get<string>('DB_PASS', 'password'),
   database: configService.get<string>('DB_NAME', 'kaleamwash'),
-  synchronize: true, // Temporary for development - set to false in production
+  synchronize: false, // Disabled to prevent schema conflicts with existing data
   autoLoadEntities: true,
   logging: configService.get<string>('NODE_ENV') === 'development',
 });

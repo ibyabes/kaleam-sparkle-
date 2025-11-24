@@ -7,7 +7,7 @@ import {
   forwardRef,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, In } from 'typeorm';
 import { LoyaltyProgram, ProgramType, VehicleType } from './entities/loyalty-program.entity';
 import { LoyaltyCard, LoyaltyCardStatus } from './entities/loyalty-card.entity';
 import { LoyaltyTransaction, TransactionType } from './entities/loyalty-transaction.entity';
@@ -18,10 +18,10 @@ import { UpdateLoyaltyCardDto } from './dto/update-loyalty-card.dto';
 import { JwtPayload } from '../auth/strategies/jwt.strategy';
 import { Customer } from '../customers/entities/customer.entity';
 import { Vehicle } from '../customers/entities/vehicle.entity';
-import { WorkOrder } from '../work-orders/entities/work-order.entity';
+import { WorkOrder, WorkOrderStatus } from '../work-orders/entities/work-order.entity';
 import { WorkOrderItem } from '../work-orders/entities/work-order-item.entity';
-import { Invoice } from '../invoices/entities/invoice.entity';
-import { InvoiceItem } from '../invoices/entities/invoice-item.entity';
+import { Invoice, InvoiceStatus } from '../invoices/entities/invoice.entity';
+import { InvoiceItem, InvoiceItemType } from '../invoices/entities/invoice-item.entity';
 import { WorkOrdersService } from '../work-orders/work-orders.service';
 import { InvoicesService } from '../invoices/invoices.service';
 import { AccountsService } from '../accounts/accounts.service';
@@ -422,6 +422,23 @@ export class LoyaltyService {
   }
 
   async findCustomerCards(customerId: string, user: JwtPayload): Promise<LoyaltyCard[]> {
+    const organizationId = user.organizationId;
+
+    if (!organizationId) {
+      throw new ForbiddenException('User must be associated with an organization');
+    }
+
+    // Verify customer belongs to the same organization
+    const customer = await this.customerRepository.findOne({
+      where: { id: customerId, organizationId },
+    });
+
+    if (!customer) {
+      throw new NotFoundException(
+        `Customer with ID "${customerId}" not found in your organization`,
+      );
+    }
+
     return this.findAllCards(user, { customerId });
   }
 
@@ -516,6 +533,406 @@ export class LoyaltyService {
       relations: ['workOrder', 'invoice', 'customer', 'vehicle'],
       order: { createdAt: 'DESC' },
     });
+  }
+
+  async getCustomerTransactions(customerId: string, user: JwtPayload): Promise<LoyaltyTransaction[]> {
+    const organizationId = user.organizationId;
+
+    if (!organizationId) {
+      throw new ForbiddenException('User must be associated with an organization');
+    }
+
+    // Verify customer belongs to the same organization
+    const customer = await this.customerRepository.findOne({
+      where: { id: customerId, organizationId },
+    });
+
+    if (!customer) {
+      throw new NotFoundException(
+        `Customer with ID "${customerId}" not found in your organization`,
+      );
+    }
+
+    // Get all cards for this customer
+    const customerCards = await this.loyaltyCardRepository.find({
+      where: { customerId, organizationId },
+      select: ['id'],
+    });
+
+    if (customerCards.length === 0) {
+      return [];
+    }
+
+    const cardIds = customerCards.map((card) => card.id);
+
+    return this.loyaltyTransactionRepository.find({
+      where: { loyaltyCardId: In(cardIds), organizationId },
+      relations: ['workOrder', 'invoice', 'customer', 'vehicle', 'loyaltyCard', 'program'],
+      order: { createdAt: 'DESC' },
+      take: 50,
+    });
+  }
+
+  async sellCard(sellCardDto: any, user: JwtPayload): Promise<{
+    card: LoyaltyCard;
+    invoice?: Invoice;
+    transaction: LoyaltyTransaction;
+  }> {
+    const organizationId = user.organizationId;
+
+    if (!organizationId) {
+      throw new ForbiddenException('User must be associated with an organization');
+    }
+
+    // Validate program
+    const program = await this.loyaltyProgramRepository.findOne({
+      where: { id: sellCardDto.programId, organizationId },
+      relations: ['organization'],
+    });
+
+    if (!program) {
+      throw new NotFoundException(
+        `Loyalty program with ID "${sellCardDto.programId}" not found`,
+      );
+    }
+
+    if (!program.isActive) {
+      throw new BadRequestException('Cannot sell card for an inactive program');
+    }
+
+    // Only create invoice for prepaid packages
+    if (program.programType !== ProgramType.PREPAID_PACKAGE) {
+      throw new BadRequestException('Only prepaid packages can be sold with invoice');
+    }
+
+    // Validate customer
+    const customer = await this.customerRepository.findOne({
+      where: { id: sellCardDto.customerId, organizationId },
+    });
+
+    if (!customer) {
+      throw new NotFoundException(
+        `Customer with ID "${sellCardDto.customerId}" not found`,
+      );
+    }
+
+    // Validate vehicle if provided
+    if (sellCardDto.vehicleId) {
+      const vehicle = await this.vehicleRepository.findOne({
+        where: { id: sellCardDto.vehicleId, customerId: sellCardDto.customerId },
+      });
+
+      if (!vehicle) {
+        throw new NotFoundException(
+          `Vehicle with ID "${sellCardDto.vehicleId}" not found for this customer`,
+        );
+      }
+    }
+
+    // Check maxCardsPerCustomer
+    if (program.maxCardsPerCustomer) {
+      const existingCardsCount = await this.loyaltyCardRepository.count({
+        where: {
+          programId: program.id,
+          customerId: sellCardDto.customerId,
+          status: LoyaltyCardStatus.ACTIVE,
+        },
+      });
+
+      if (existingCardsCount >= program.maxCardsPerCustomer) {
+        throw new BadRequestException(
+          `Maximum ${program.maxCardsPerCustomer} card(s) allowed per customer for this program`,
+        );
+      }
+    }
+
+    // Calculate expiration date
+    let expiresAt: Date | null = null;
+    if (program.validTo) {
+      expiresAt = new Date(program.validTo);
+    }
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      // Create loyalty card
+      const card = this.loyaltyCardRepository.create({
+        organizationId,
+        programId: program.id,
+        customerId: sellCardDto.customerId,
+        vehicleId: sellCardDto.vehicleId || null,
+        currentVisits: 0,
+        remainingCredits: program.totalCredits,
+        totalUsed: 0,
+        status: LoyaltyCardStatus.ACTIVE,
+        startedAt: new Date(),
+        expiresAt,
+        notes: sellCardDto.notes || `Purchased for ${sellCardDto.purchasePrice}`,
+      });
+
+      const savedCard = await queryRunner.manager.save(LoyaltyCard, card);
+
+      // Create invoice for prepaid package (requires work order)
+      let invoice: Invoice | undefined = undefined;
+      if (program.programType === ProgramType.PREPAID_PACKAGE && sellCardDto.purchasePrice > 0) {
+        // Get or create a default vehicle for the customer
+        let vehicleId = sellCardDto.vehicleId;
+        if (!vehicleId) {
+          // Get first active vehicle for customer, or create a placeholder
+          const vehicles = await this.vehicleRepository.find({
+            where: { customerId: sellCardDto.customerId, isActive: true },
+            take: 1,
+          });
+          
+          if (vehicles.length > 0) {
+            vehicleId = vehicles[0].id;
+          } else {
+            // Create a placeholder vehicle for loyalty card sale
+            const placeholderVehicle = this.vehicleRepository.create({
+              customerId: sellCardDto.customerId,
+              make: 'N/A',
+              model: 'N/A',
+              year: null,
+              plateNumber: null,
+              vin: null,
+              color: null,
+              isActive: true,
+            });
+            const savedVehicle = await queryRunner.manager.save(placeholderVehicle);
+            vehicleId = savedVehicle.id;
+          }
+        }
+
+        // Create a temporary work order for the sale
+        const workOrderNumber = await this.generateWorkOrderNumberForLoyalty(organizationId);
+        const workOrder = queryRunner.manager.create(WorkOrder, {
+          workOrderNumber,
+          customerId: sellCardDto.customerId,
+          vehicleId,
+          organizationId,
+          status: WorkOrderStatus.COMPLETED,
+          notes: `Loyalty card sale: ${program.name}`,
+          startedAt: new Date(),
+          completedAt: new Date(),
+          totalAmount: sellCardDto.purchasePrice,
+          taxAmount: 0,
+          grandTotal: sellCardDto.purchasePrice,
+          loyaltyCardId: savedCard.id,
+          isLoyaltyService: true,
+        });
+
+        const savedWorkOrder = await queryRunner.manager.save(WorkOrder, workOrder);
+
+        // Create invoice
+        const invoiceNumber = await this.generateInvoiceNumberForLoyalty(organizationId);
+        const taxPercentage = program.organization?.taxPercentage || 0;
+        const subtotal = sellCardDto.purchasePrice;
+        const taxAmount = (subtotal * taxPercentage) / 100;
+        const total = subtotal + taxAmount;
+
+        invoice = queryRunner.manager.create(Invoice, {
+          invoiceNumber,
+          workOrderId: savedWorkOrder.id,
+          customerId: sellCardDto.customerId,
+          organizationId,
+          subtotal,
+          taxAmount,
+          total,
+          paidAmount: total, // Mark as paid immediately
+          dueAmount: 0,
+          status: InvoiceStatus.PAID,
+          loyaltyCardId: savedCard.id,
+          loyaltyDiscountAmount: 0,
+        });
+
+        const savedInvoice = await queryRunner.manager.save(Invoice, invoice);
+
+        // Get or create a service for loyalty card sale
+        let serviceId: string;
+        const existingServices = await this.serviceRepository.find({
+          where: { 
+            organizationId,
+            name: program.name,
+            isActive: true,
+          },
+          take: 1,
+        });
+
+        if (existingServices.length > 0) {
+          serviceId = existingServices[0].id;
+        } else {
+          // Get first service group for the organization
+          const serviceGroups = await this.serviceGroupRepository.find({
+            where: { organizationId, isActive: true },
+            take: 1,
+          });
+
+          if (serviceGroups.length === 0) {
+            throw new BadRequestException(
+              'No service group found. Please create a service group first.',
+            );
+          }
+          
+          const serviceGroup = serviceGroups[0];
+
+          // Create a temporary service for loyalty card sale
+          const tempService = this.serviceRepository.create({
+            organizationId,
+            groupId: serviceGroup.id,
+            name: program.name,
+            nameAr: program.nameAr || program.name,
+            basePrice: subtotal,
+            suvPrice: subtotal,
+            truckPrice: subtotal,
+            motorcyclePrice: subtotal,
+            isActive: true,
+            estimatedMinutes: 0,
+            taxPercent: taxPercentage,
+          });
+          const savedService = await queryRunner.manager.save(Service, tempService);
+          serviceId = savedService.id;
+        }
+
+        // Create work order item
+        const workOrderItem = queryRunner.manager.create(WorkOrderItem, {
+          workOrderId: savedWorkOrder.id,
+          serviceId,
+          serviceName: program.name,
+          price: subtotal,
+          taxPercent: taxPercentage,
+          quantity: 1,
+          vehicleTypePriceUsed: 'sedan',
+        });
+
+        const savedWorkOrderItem = await queryRunner.manager.save(WorkOrderItem, workOrderItem);
+
+        // Create invoice item
+        const invoiceItem = queryRunner.manager.create(InvoiceItem, {
+          invoice: savedInvoice,
+          workOrderItem: savedWorkOrderItem,
+          workOrderItemId: savedWorkOrderItem.id,
+          serviceName: program.name,
+          price: subtotal,
+          taxPercent: taxPercentage,
+          itemType: InvoiceItemType.SERVICE,
+          quantity: 1,
+          costPrice: 0,
+          inventoryItemId: null,
+        });
+
+        await queryRunner.manager.save(InvoiceItem, invoiceItem);
+
+        // Post accounting entry
+        try {
+          await this.accountsService.postInvoiceEntry(
+            savedInvoice.id,
+            [
+              {
+                id: invoiceItem.id,
+                itemType: InvoiceItemType.SERVICE,
+                price: subtotal,
+                taxPercent: taxPercentage,
+                quantity: 1,
+                costPrice: 0,
+                inventoryItemId: null,
+              },
+            ],
+            subtotal,
+            taxAmount,
+            total,
+            organizationId,
+          );
+        } catch (error) {
+          console.error('Failed to post accounting entry for loyalty card invoice:', error);
+          // Don't fail the transaction if accounting fails
+        }
+
+        invoice = savedInvoice;
+      }
+
+      // Record purchase transaction
+      const transaction = await this.recordTransaction(
+        organizationId,
+        savedCard,
+        TransactionType.EARN,
+        program.programType === ProgramType.PREPAID_PACKAGE ? (program.totalCredits || 0) : 0,
+        false,
+        null,
+        invoice?.id || null,
+        `Card purchased for ${sellCardDto.purchasePrice}`,
+      );
+
+      await queryRunner.commitTransaction();
+
+      return {
+        card: savedCard,
+        invoice,
+        transaction,
+      };
+    } catch (error) {
+      await queryRunner.rollbackTransaction();
+      throw error;
+    } finally {
+      await queryRunner.release();
+    }
+  }
+
+  private async generateInvoiceNumberForLoyalty(organizationId: string): Promise<string> {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const datePrefix = `${year}${month}${day}`;
+    const prefix = `INV-${datePrefix}-`;
+
+    const allInvoices = await this.invoiceRepository.find({
+      where: { organizationId },
+      select: ['invoiceNumber'],
+    });
+
+    let maxIncrement = 0;
+    allInvoices.forEach((invoice) => {
+      if (invoice.invoiceNumber.startsWith(prefix)) {
+        const suffix = invoice.invoiceNumber.replace(prefix, '');
+        const increment = parseInt(suffix, 10);
+        if (!isNaN(increment) && increment > maxIncrement) {
+          maxIncrement = increment;
+        }
+      }
+    });
+
+    const nextIncrement = String(maxIncrement + 1).padStart(4, '0');
+    return `${prefix}${nextIncrement}`;
+  }
+
+  private async generateWorkOrderNumberForLoyalty(organizationId: string): Promise<string> {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const datePrefix = `${year}${month}${day}`;
+    const prefix = `WO-${datePrefix}-`;
+
+    const allOrders = await this.workOrderRepository.find({
+      where: { organizationId },
+      select: ['workOrderNumber'],
+    });
+
+    let maxIncrement = 0;
+    allOrders.forEach((order) => {
+      if (order.workOrderNumber.startsWith(prefix)) {
+        const suffix = order.workOrderNumber.replace(prefix, '');
+        const increment = parseInt(suffix, 10);
+        if (!isNaN(increment) && increment > maxIncrement) {
+          maxIncrement = increment;
+        }
+      }
+    });
+
+    const nextIncrement = String(maxIncrement + 1).padStart(4, '0');
+    return `${prefix}${nextIncrement}`;
   }
 
   // Transactions
